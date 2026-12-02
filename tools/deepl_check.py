@@ -53,11 +53,14 @@ class DeepL:
         self.base = (api_url or ("https://api-free.deepl.com" if key.endswith(":fx") else "https://api.deepl.com")).rstrip("/")
 
     def _call(self, path: str, payload: dict | None = None) -> object:
-        request = urllib.request.Request(
-            self.base + path,
-            data=json.dumps(payload).encode("utf-8") if payload is not None else None,
-            headers={"Authorization": f"DeepL-Auth-Key {self.key}", "Content-Type": "application/json"},
-        )
+        # 中身を送らない問い合わせ（言語の一覧・残りの文字数）に Content-Type: application/json を付けると、
+        # DeepL は「中身が空」と 400 で断るので、中身を送るときだけ付ける
+        headers = {"Authorization": f"DeepL-Auth-Key {self.key}"}
+        data = None
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+            data = json.dumps(payload).encode("utf-8")
+        request = urllib.request.Request(self.base + path, data=data, headers=headers)
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 return json.load(response)
