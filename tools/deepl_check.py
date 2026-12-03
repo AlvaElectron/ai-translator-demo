@@ -78,8 +78,11 @@ class DeepL:
         data = self._call("/v2/usage")
         return int(data.get("character_count", 0)), int(data.get("character_limit", 0))
 
-    def translate(self, texts: list[str], source: str, target: str) -> list[str]:
-        data = self._call("/v2/translate", {"text": texts, "source_lang": source, "target_lang": target})
+    def translate(self, texts: list[str], source: str, target: str, context: str = "") -> list[str]:
+        payload = {"text": texts, "source_lang": source, "target_lang": target}
+        if context:
+            payload["context"] = context  # 訳には出ない、場面の説明（文字数に数えられない）
+        data = self._call("/v2/translate", payload)
         return [item["text"] for item in data["translations"]]
 
 
@@ -106,13 +109,13 @@ def closeness(a: str, b: str) -> int:
 class Cache:
     """(元の言語, 訳す先, 文) → DeepL の訳。ファイルに覚えて、同じ文を二度送らない。"""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, context: str = "") -> None:
         self.path = path
+        self.context = context  # 場面の説明を変えると訳も変わるので、別の訳として覚える
         self.data: dict[str, str] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
-    @staticmethod
-    def key(source: str, target: str, text: str) -> str:
-        return f"{source}\t{target}\t{text}"
+    def key(self, source: str, target: str, text: str) -> str:
+        return f"{source}\t{target}\t{text}" + (f"\t{self.context}" if self.context else "")
 
     def get(self, source: str, target: str, text: str) -> str | None:
         return self.data.get(self.key(source, target, text))
@@ -136,14 +139,14 @@ def plan_jobs(phrases: list[dict], langs: list[str]) -> list[dict]:
     return jobs
 
 
-def requests_needed(jobs: list[dict], cache: Cache) -> dict[tuple[str, str], list[str]]:
-    """まだ DeepL に送っていない文を、(元の言語, 訳す先) ごとにまとめる。"""
+def requests_needed(jobs: list[dict], cache: Cache, back: bool = True) -> dict[tuple[str, str], list[str]]:
+    """まだ DeepL に送っていない文を、(元の言語, 訳す先) ごとにまとめる。back=False なら訳し戻しは送らない。"""
     todo: dict[tuple[str, str], list[str]] = {}
     for job in jobs:
-        for source, target, text in (
-            (deepl_source(job["lang"]), deepl_target(job["target"]), job["text"]),  # DeepL の訳
-            (deepl_source(job["target"]), deepl_target(job["lang"]), job["device"]),  # 訳し戻し
-        ):
+        pairs = [(deepl_source(job["lang"]), deepl_target(job["target"]), job["text"])]  # DeepL の訳
+        if back:
+            pairs.append((deepl_source(job["target"]), deepl_target(job["lang"]), job["device"]))  # 訳し戻し
+        for source, target, text in pairs:
             if cache.get(source, target, text) is None:
                 bucket = todo.setdefault((source, target), [])
                 if text not in bucket:
@@ -165,7 +168,7 @@ def write_reports(rows: list[dict], out_dir: Path) -> tuple[Path, Path]:
 
     def cell(key: str, row: dict) -> str:
         value = row[key]
-        if key in ("score", "back_score", "deepl_score"):
+        if key in ("score", "back_score", "deepl_score") and value != "":
             level = "low" if value < 50 else "mid" if value < 75 else "high"
             return f'<td class="num {level}">{value}</td>'
         return f"<td>{html.escape(str(value))}</td>"
@@ -213,6 +216,8 @@ def main() -> None:
     parser.add_argument("--langs", required=True, help="照合する言語（例: en,ko,zh）。all ですべて（文字数に注意）")
     parser.add_argument("--industry", default="", help="この業種の文だけ（例: food）")
     parser.add_argument("--text", default="", help="この言葉を含む文だけ（例: プレゼント）")
+    parser.add_argument("--no-back", action="store_true", help="訳し戻しをしない（文字数が約半分〜5分の1。用語集のような短い語向け）")
+    parser.add_argument("--context", default="", help="DeepL に渡す場面の説明（訳には出ず、文字数にも数えない）")
     parser.add_argument("--limit", type=int, default=0, help="文の数をここまでにする（試しに少しだけ、など）")
     parser.add_argument("--out", type=Path, default=Path("deepl_check"), help="結果を書き出すフォルダ")
     parser.add_argument("--cache", type=Path, default=Path("deepl_cache.json"), help="DeepL の訳を覚えておくファイル")
@@ -246,9 +251,9 @@ def main() -> None:
     if not langs:
         sys.exit("照合できる言語がありません。")
 
-    cache = Cache(args.cache)
+    cache = Cache(args.cache, args.context)
     jobs = plan_jobs(phrases, langs)
-    todo = requests_needed(jobs, cache)
+    todo = requests_needed(jobs, cache, back=not args.no_back)
     chars = sum(len(text) for texts in todo.values() for text in texts)
     used, limit = deepl.usage()
     remaining = f"{limit - used:,}" if limit else "不明"
@@ -266,7 +271,7 @@ def main() -> None:
         for (source, target), texts in todo.items():
             for start in range(0, len(texts), BATCH):
                 part = texts[start : start + BATCH]
-                for text, result in zip(part, deepl.translate(part, source, target)):
+                for text, result in zip(part, deepl.translate(part, source, target, args.context)):
                     cache.put(source, target, text, result)
                 done += sum(len(t) for t in part)
                 print(f"\r  {done:,} / {chars:,} 文字", end="", flush=True)
@@ -278,10 +283,15 @@ def main() -> None:
     rows = []
     for job in jobs:
         deepl_text = cache.get(deepl_source(job["lang"]), deepl_target(job["target"]), job["text"]) or ""
-        back = cache.get(deepl_source(job["target"]), deepl_target(job["lang"]), job["device"]) or ""
-        deepl_score, back_score = closeness(job["device"], deepl_text), closeness(job["text"], back)
+        deepl_score = closeness(job["device"], deepl_text)
+        if args.no_back:
+            back, back_score, score = "", "", deepl_score
+        else:
+            back = cache.get(deepl_source(job["target"]), deepl_target(job["lang"]), job["device"]) or ""
+            back_score = closeness(job["text"], back)
+            score = min(deepl_score, back_score)
         rows.append({**job, "deepl": deepl_text, "back": back, "deepl_score": deepl_score, "back_score": back_score,
-                     "score": min(deepl_score, back_score)})
+                     "score": score})
     rows.sort(key=lambda row: (row["score"], row["target"]))
     csv_path, html_path = write_reports(rows, args.out)
     print(f"書き出しました: {csv_path} / {html_path}")
