@@ -212,6 +212,7 @@ def main() -> None:
     parser.add_argument("input", type=Path, help="定型文の JSON（demo_phrases.json と同じ形）か bundle.zip")
     parser.add_argument("--langs", required=True, help="照合する言語（例: en,ko,zh）。all ですべて（文字数に注意）")
     parser.add_argument("--industry", default="", help="この業種の文だけ（例: food）")
+    parser.add_argument("--text", default="", help="この言葉を含む文だけ（例: プレゼント）")
     parser.add_argument("--limit", type=int, default=0, help="文の数をここまでにする（試しに少しだけ、など）")
     parser.add_argument("--out", type=Path, default=Path("deepl_check"), help="結果を書き出すフォルダ")
     parser.add_argument("--cache", type=Path, default=Path("deepl_cache.json"), help="DeepL の訳を覚えておくファイル")
@@ -228,6 +229,8 @@ def main() -> None:
     phrases = load_phrases(args.input)
     if args.industry:
         phrases = [p for p in phrases if args.industry in (p.get("industries") or [])]
+    if args.text:
+        phrases = [p for p in phrases if args.text in p["text"]]
     if args.limit:
         phrases = phrases[: args.limit]
 

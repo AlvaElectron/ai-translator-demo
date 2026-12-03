@@ -33,6 +33,6 @@ python tools\deepl_check.py bundle.zip --langs en,ko,zh             & rem 照合
 - 結果は `deepl_check/deepl_check.html`（ブラウザで開く）と `deepl_check/deepl_check.csv`（Excel で開く）。近さ（0〜100）が低いものほど、人の目で確かめる価値があります
 - 近さは文字の一致の割合で、意味の正しさそのものではありません。DeepL と言い回しが違うだけで、通訳機の訳が正しいこともあります
 - 文字数の目安: 定型文 630 文で 1 言語あたり約 3 万文字。DeepL の無料体験（100 万文字）で、全言語を一度には照合できません。
-  `--langs` で言語を、`--industry food` や `--limit 50` で文を絞ってください
+  `--langs` で言語を、`--industry food`、`--text プレゼント`（その言葉を含む文だけ）や `--limit 50` で文を絞ってください
 - 一度訳した文は `deepl_cache.json` に覚え、二度と送りません（文字数の節約）
 - 実機の定型文のファイルが同じ形（`[{"lang": "ja", "text": ..., "translations": {...}}]`）なら、`bundle.zip` の代わりにそのファイルを渡せます
