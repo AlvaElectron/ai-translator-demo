@@ -1,0 +1,51 @@
+AI-Translator『コトリア』 Web 操作確認版 に含まれる第三者のソフトウェアとフォント
+
+この Web 操作確認版には、翻訳・音声認識・読み上げのモデルは入っていません（例文は、実機の訳を入れたものです）。
+実機の翻訳には、株式会社 Preferred Networks の PLaMo 3 Translate を使っています（PLaMo コミュニティライセンス。Built with PLaMo）。
+
+■ フォント（tools/fonts/）
+- Noto Sans（Latin・Arabic・Bengali・Devanagari・Gujarati・Hebrew・Armenian・Georgian・Khmer・Malayalam・Myanmar・Gurmukhi・Sinhala・Tamil・Telugu・Thai）と Noto Sans CJK（JP・KR・SC・TC）
+  Copyright The Noto Project Authors (https://github.com/notofonts)。SIL Open Font License 1.1（https://openfontlicense.org）。
+  使う文字だけに絞ったもの。著作権とライセンスの表示は、各フォントファイルの中に残してあります。
+- DejaVu Sans・DejaVu Sans Mono
+  Copyright (c) 2003 by Bitstream, Inc.（DejaVu の変更部分は Public Domain）。Bitstream Vera Fonts のライセンス（https://dejavu-fonts.github.io/License.html）。
+  ライセンスの表示は、各フォントファイルの中に残してあります。
+
+■ 動かす仕組み（このリポジトリの pyodide/ フォルダに、手を加えずに同梱）
+- Pyodide 314.0.7（pyodide.js・pyodide.mjs・pyodide.asm.*・pyodide-lock.json）: Mozilla Public License 2.0。ソース https://github.com/pyodide/pyodide
+- Python 3.14.2（Pyodide の中の CPython と、標準ライブラリ python_stdlib.zip）: PSF License。ソース https://github.com/python/cpython
+- pygame-ce 2.5.7（pygame_ce-2.5.7-…wasm32.whl）: GNU LGPL 2.1。ソース https://github.com/pygame-community/pygame-ce
+  中に含まれる SDL2・FreeType・libpng・zlib などのライセンスは licenses/pygame-ce/ にあります。
+ライセンスの本文は、リポジトリの licenses/ フォルダにあります（MPL-2.0.txt・PSF.txt・LGPL-2.1.txt・MIT.txt）。
+
+■ アラビア語・ヘブライ語の読み（translator/arabic_kana.py・translator/hebrew_kana.py）
+推論の部分は、次のプログラムの一部を短くしたものです。
+
+ichkil (https://github.com/Ichkil/ichkil-python)
+Copyright (c) 2026 Maaouia BenHamed
+MIT License
+
+nakdimon (https://github.com/elazarg/nakdimon)
+Copyright 2022 Elazar Gershuni
+MIT License
+
+MIT License の本文:
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
