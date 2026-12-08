@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI-Translator『コトリア』 Web 操作確認版</title>
+<title>AI-Translator『コトリア』 Web 体験版</title>
 <style>
   :root { color-scheme: dark; --bg: #0f1218; --panel: #1a1f29; --text: #e8ebf0; --sub: #9aa4b2; --accent: #3a86d8; }
   * { box-sizing: border-box; }
@@ -29,14 +29,14 @@
 <main>
   <div class="brand">
     <img src="logo.png" alt="ALVA ELECTRON（アルヴァエレクトロン）" width="63" height="72">
-    <h1>AI-Translator『コトリア』 Web 操作確認版</h1>
+    <h1>AI-Translator『コトリア』 Web 体験版</h1>
   </div>
-  <p>お店の通訳機の画面を、ブラウザで操作できます。画面をクリック（スマートフォンではタップ）してください。</p>
+  <p>お店の通訳機の画面を、ブラウザで操作できます。画面をクリック（スマートフォンではタップ）してください。本体と同じく、読み込みが終わるとメニューの画面から始まり、右下の「通訳表示」を押すと通訳の画面になります。</p>
   <div id="stage">
     <canvas id="screen" width="819" height="480" tabindex="0" aria-label="AI-Translator の画面"></canvas>
     <div id="status">読み込んでいます…</div>
   </div>
-  <p>これは Web 操作確認版です。音声の認識・翻訳・読み上げは動かず、決まった例文が出ます。</p>
+  <p>これは Web 体験版です。音声の認識・翻訳・読み上げは動かず、決まった例文が出ます。</p>
   <details id="diagnosis" open>
     <summary>読み込みの様子</summary>
     <pre id="progress" style="white-space: pre-wrap; margin: 6px 0; font-size: .85rem; color: var(--sub);">…</pre>
@@ -54,7 +54,7 @@
     </table>
   </details>
   <details>
-    <summary>暗証番号（Web 操作確認版の見本です）</summary>
+    <summary>暗証番号（Web 体験版の見本です）</summary>
     <table>
       <tr><th>一般の番号</th><td><code>0000</code>　「店舗用」「Wi-Fi設定」「時計設定」「訂正」「翻訳回数履歴」を開くとき</td></tr>
       <tr><th>管理者の番号</th><td><code>9999</code>　「電源・再起動」→ 右上の「管理者」を押し、5 秒以内に画面の左上の角を押す → この番号</td></tr>
@@ -63,7 +63,7 @@
   </details>
   <details>
     <summary>ライセンス</summary>
-    <p>この Web 操作確認版には、翻訳・音声認識・読み上げのモデルは入っていません（例文は、実機の訳を入れたものです）。実機の翻訳には、株式会社 Preferred Networks の PLaMo 3 Translate を使っています（PLaMo コミュニティライセンス。Built with PLaMo）。ポルトガル語（ブラジル）は、Tencent の Hy-MT2-1.8B（Apache License 2.0）で訳しています。</p>
+    <p>この Web 体験版には、翻訳・音声認識・読み上げのモデルは入っていません（例文は、実機の訳を入れたものです）。実機の翻訳には、株式会社 Preferred Networks の PLaMo 3 Translate を使っています（PLaMo コミュニティライセンス。Built with PLaMo）。ポルトガル語（ブラジル）は、Tencent の Hy-MT2-1.8B（Apache License 2.0）で訳しています。</p>
     <table>
       <tr><th>フォント</th><td>Noto Sans・Noto Sans CJK（The Noto Project Authors、SIL Open Font License 1.1）、DejaVu Sans（Bitstream, Inc.、Bitstream Vera Fonts のライセンス）。使う文字だけに絞り、ライセンスの表示は各フォントの中に残してあります</td></tr>
       <tr><th>動かす仕組み</th><td>Pyodide 314.0.7（MPL 2.0）、Python 3.14.2 と標準ライブラリ（PSF License）、pygame-ce 2.5.7（LGPL 2.1）。このリポジトリの pyodide/ フォルダに、手を加えずに同梱しています。ライセンスの本文と入手先は licenses/ フォルダにあります</td></tr>
