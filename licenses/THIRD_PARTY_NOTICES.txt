@@ -1,6 +1,6 @@
-AI-Translator『コトリア』 Web 操作確認版 に含まれる第三者のソフトウェアとフォント
+AI-Translator『コトリア』 Web 体験版 に含まれる第三者のソフトウェアとフォント
 
-この Web 操作確認版には、翻訳・音声認識・読み上げのモデルは入っていません（例文は、実機の訳を入れたものです）。
+この Web 体験版には、翻訳・音声認識・読み上げのモデルは入っていません（例文は、実機の訳を入れたものです）。
 実機の翻訳には、株式会社 Preferred Networks の PLaMo 3 Translate を使っています（PLaMo コミュニティライセンス。Built with PLaMo）。
 ポルトガル語（ブラジル）は、Tencent の Hy-MT2-1.8B（Apache License 2.0）で訳しています。
 
